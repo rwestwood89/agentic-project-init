@@ -737,6 +737,30 @@ Precedent: agentic-mbse already does a per-project Codex install with these path
 
 ---
 
+### [BL-012] ADR density bar: an entry records a commitment the owner made
+
+**Priority:** P1
+**Status:** Open
+**Estimate:** S
+**Category:** Project pack / Registers
+**Affected Files:** `project-pack/adr/README.md` (and its installed copies)
+
+#### Problem
+
+The density bar in `project-pack/adr/README.md` says: "An entry exists only if, without it, a future agent would plausibly **re-derive the wrong thing** or **relitigate the decision**." Agents read that as "write down what a later agent might get wrong", not "record what the owner decided". On 2026-10-24 in personal-os (which carries this README), one ADR was drafted, cut, filed, re-proposed with a restriction the owner never decided ("only through a lookup"), deleted and filed again. [OWNER] The owner corrected the framing twice: "an ADR documents DECISIONS which will impact future designs", and "A COMMITMENT TO FUTURE ARCHITECTURE DECISIONS. THAT IS THE WHOLE FUCKING POINT OF AN ADR. DECISION. RECORD."
+
+#### Proposed Solution
+
+Replace the bar with the wording personal-os adopted on 2026-10-25 (personal-os commit 98b3add, branch `item/2026-10-24-redo-the-useful-parts-of-the-rejected-2026-10-24`), with "Reid" as "the owner":
+
+> An entry records an architecture decision the owner committed to, so it isn't argued again and later designs respect it.
+>
+> - Name the commitment in the first sentence.
+> - Every "only", "never" and invariant in it is something the owner decided. Nothing broader.
+> - Leave out how it is built and anything the code already shows.
+
+Keep the examples and the rest of the README. Check the other register READMEs (`product/`, `execution/`) for the same "what a future agent would get wrong" framing.
+
 ## P2 - Medium Priority
 
 ### [BL-005] Document workflow types and command mappings
