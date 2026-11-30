@@ -1,10 +1,13 @@
 # Current Work
 
-**Last Updated**: 2026-09-16
+**Last Updated**: 2026-11-19
 
 ---
 
 ## Active Work
+
+### proxy-feedback-cases — tag conversations as rated test cases for the owner-proxy
+- **Spec drafted 2026-11-19, awaiting owner approval.** One short invocation records the current conversation as a self-contained, replayable case for `claude-pack/skills/owner-proxy/`: the draft as shown, the owner's verbatim reactions, the owner's record as of then, a required 1–10 rating of the draft and an optional rating of the proxy review. Cases live in a non-git folder under `~`, never in this public repo. Proxy only. Artifact: `.project/active/proxy-feedback-cases/spec.md`.
 
 ### spec-capture-fidelity — preserve the task before structuring it
 - **Implemented 2026-09-16; behavioral validation pending.** `my-spec` is 94 lines, down from 183. It first captures the work item's intent in plain English at the richness supplied by the owner and context, then questions in rounds over the current decision frontier, then records additional needs with provenance and optional EARS phrasing where it adds clarity. Facts are investigated; owner attention is spent on decisions. The lean artifact shape and product-lens remain, while the prior prescriptive questioning loop and repeated capture prohibitions are gone. Authored and generated Codex surfaces pass focused pack, docs, pipeline-sync, and diff checks. Artifact: `.project/active/spec-capture-fidelity/change.md`.
