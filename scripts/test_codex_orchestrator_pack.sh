@@ -341,8 +341,8 @@ contains "$SKILL_DIST/SKILL.md" 'name: my-mental-model'
 contains "$SKILL_V2_DIST/SKILL.md" 'name: my-mental-model-v2'
 last_two_bytes="$(tail -c 2 "$SKILL_V2_DIST/SKILL.md" | od -An -t x1 | tr -d ' \n')"
 [ "$last_two_bytes" != "0a0a" ] || fail "generated native skill entry point has an extra blank line at EOF"
-jq -e '.included.skills == ["my-mental-model", "my-mental-model-v2", "show-me"]' "$MANIFEST" >/dev/null \
-  || fail "manifest skills array is not exactly [my-mental-model, my-mental-model-v2, show-me]"
+jq -e '.included.skills == ["my-mental-model", "my-mental-model-v2", "show-me", "up-to-speed"]' "$MANIFEST" >/dev/null \
+  || fail "manifest skills array is not exactly [my-mental-model, my-mental-model-v2, show-me, up-to-speed]"
 does_not_contain "$MANIFEST" 'example-skill'
 # The flat single-file skill lane is gone (D6), so a flat .md produces no skill on either runtime.
 does_not_contain "$ROOT/scripts/build-codex-pack.sh" 'skills" -maxdepth 1 -type f'

@@ -7,7 +7,7 @@ Generated from `claude-pack/skills/show-me/SKILL.md`. Rebuild this file instead 
 
 
 <!-- Vendored from humanlayer/skills (MIT), plugins/show-me/skills/show-me/SKILL.md @ 6ab9013a10c2.
-     Local change: the HTML-open command is platform-aware (upstream assumes macOS `open`). -->
+     Local changes: the HTML-open command is platform-aware (WSL explorer.exe, Linux xdg-open, macOS open); diagrams render on the HTML page, never as Mermaid in the terminal. -->
 
 Help the user understand the current topic of conversation visually. Skip the preamble and keep prose brief. Pick the smallest view that makes the key point clear.
 
@@ -49,7 +49,7 @@ src/
 └── transport/      # sends API requests
 ```
 
-- Show component interaction, control flow, or data flow with Mermaid:
+- Show component interaction, control flow, or data flow as a Mermaid diagram on an HTML page (see the HTML item below). Never put a Mermaid block in the chat: the terminal shows it as unrendered source.
 
 ```mermaid
 sequenceDiagram
@@ -120,11 +120,13 @@ function expandSkill(command: string): string {
 }
 ```
 
-- For a visual UI, layout, state comparison, or concept too dense for Mermaid, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Match the product's colors, type, spacing, and components; use real labels and data; support desktop and mobile. Then open it for the user (`xdg-open` on Linux, `open` on macOS):
+- For any diagram, a visual UI, layout, or state comparison, write one focused HTML file — a diagram, an infographic, or a short slide deck, whichever fits the point. Render Mermaid in the page from a pinned CDN build (`https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js`). Match the product's colors, type, spacing, and components; use real labels and data; support light and dark mode, desktop and mobile. Put it in the session scratchpad, then open it in the user's browser. Under WSL (`/mnt/c/Windows/explorer.exe` exists) use `explorer.exe`, which returns exit 1 even on success; otherwise `xdg-open` on Linux, `open` on macOS:
 
 ```
-Bash(xdg-open path/to/show-me-{description}.html)
+Bash(explorer.exe "$(wslpath -w path/to/show-me-{description}.html)")
 ```
+
+In the chat, give the page's Windows path (`wslpath -w`) in case it does not open, and keep the text beside it short.
 
 ### guidance
 
