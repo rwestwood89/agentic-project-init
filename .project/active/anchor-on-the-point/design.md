@@ -61,7 +61,7 @@ map below drives the design (line numbers are current-file locations).
 - **adr.sh** supports `new`/`supersede`/`amend`/`index`; entries are append-only with a
   density bar. Transient per-run findings fail that bar; only a cross-seam
   intended-contract-change belongs in an ADR.
-- **Fixture precedent:** `.project/active/capture-fidelity/fixture-planted-concept.md` +
+- **Fixture precedent:** `.project/completed/20261230_capture-fidelity/fixture-planted-concept.md` +
   `fixture-expected-findings.md` — a planted-defect input plus a fixture-first answer key
   with per-plant Where/Plant/Expected-flag blocks, a numeric pass bar, and a
   gate-fail-returns-to-design rule.

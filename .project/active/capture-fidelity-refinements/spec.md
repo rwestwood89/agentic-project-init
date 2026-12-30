@@ -91,7 +91,7 @@ in the order they matter:
   commits each stage's brief alongside the stage's artifact. Also resolves the
   design-review m3 residue from the parent item (ephemeral stdin had no checker).
 - **[NEED]** **Generalization bar carried forward** `[INHERITED:
-  .project/active/capture-fidelity/spec.md]` — no device gains a failure-specific check;
+  .project/completed/20261230_capture-fidelity/spec.md]` — no device gains a failure-specific check;
   each addition must hold as a general law of the pipeline. (Inherited but re-affirmed by
   the owner throughout this session's feedback.)
 
@@ -123,7 +123,7 @@ in the order they matter:
 
 ## Related Artifacts
 
-- **Parent item:** `.project/active/capture-fidelity/` (spec, design, reviews, audit —
+- **Parent item:** `.project/completed/20261230_capture-fidelity/` (spec, design, reviews, audit —
   Certify 2026-07-10). This item is the meta-assessment follow-up from the parent's own
   pipeline run.
 - **Rule under refinement:** `claude-pack/rules/capture-fidelity.md`

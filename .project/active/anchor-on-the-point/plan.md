@@ -39,7 +39,7 @@ judgment — despite green tests, a plausible inherited explanation, and a consu
 
 **Validation approach.** "Tests" in this repo are adversarial fixtures run through real subagents
 against an answer key written first (the capture-fidelity precedent,
-`.project/active/capture-fidelity/fixture-*.md`), plus prompt-edit inspection and dry runs. There
+`.project/completed/20261230_capture-fidelity/fixture-*.md`), plus prompt-edit inspection and dry runs. There
 is no unit-test framework for prompt edits; the fixture is the real gate.
 
 ---
