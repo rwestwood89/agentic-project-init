@@ -54,4 +54,5 @@ NATIVE_SKILL_ALLOWLIST=(
   "_my_mental_model_v2"
   "show-me"
   "up-to-speed"
+  "investigation"
 )

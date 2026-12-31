@@ -338,6 +338,61 @@ done
 echo -e "${GREEN}PASS: All fixtures still valid JSON${NC}"
 echo ""
 
+# Test 6: Machine-local skip list
+# A skill promoted to another repo is listed in the skip file. Setup removes the pack's own link,
+# never recreates it, and leaves a link to the other repo alone. Other skills still install.
+echo "Test 6: Machine-local skip list..."
+unset XDG_CONFIG_HOME
+SKIP_FILE="$TEST_HOME/.config/agentic-project-init/skip-skills"
+mkdir -p "$(dirname "$SKIP_FILE")"
+printf '%s\n' "# promoted to rondo" "show-me  # trailing comment" "" > "$SKIP_FILE"
+
+if [ ! -L "$TEST_HOME/.claude/skills/show-me" ]; then
+    echo -e "${RED}FAIL: Test 6 precondition: show-me pack link missing${NC}"
+    exit 1
+fi
+
+DRY_SKIP=$("$SETUP_SCRIPT" --dry-run 2>&1)
+if [ ! -L "$TEST_HOME/.claude/skills/show-me" ] || ! echo "$DRY_SKIP" | grep -q "Would remove pack link (local skip list): show-me"; then
+    echo -e "${RED}FAIL: Test 6: dry run changed the link or didn't report the removal${NC}"
+    exit 1
+fi
+echo -e "${GREEN}PASS: Dry run reports the removal and keeps the link${NC}"
+
+SKIP_RUN=$("$SETUP_SCRIPT" 2>&1)
+if [ -e "$TEST_HOME/.claude/skills/show-me" ] || [ -L "$TEST_HOME/.claude/skills/show-me" ]; then
+    echo -e "${RED}FAIL: Test 6: skipped skill's pack link survived setup${NC}"
+    exit 1
+fi
+echo "$SKIP_RUN" | grep -q "Removed pack link (local skip list): show-me" || {
+    echo -e "${RED}FAIL: Test 6: removal not reported${NC}"; exit 1; }
+echo -e "${GREEN}PASS: Pack link removed for a skipped skill${NC}"
+
+if [ ! -L "$TEST_HOME/.claude/skills/argument-first" ]; then
+    echo -e "${RED}FAIL: Test 6: an unlisted skill lost its link${NC}"
+    exit 1
+fi
+echo -e "${GREEN}PASS: Unlisted skills still installed${NC}"
+
+OTHER_REPO="$TEST_HOME/other-repo/skills/show-me"
+mkdir -p "$OTHER_REPO"
+ln -s "$OTHER_REPO" "$TEST_HOME/.claude/skills/show-me"
+SKIP_RUN=$("$SETUP_SCRIPT" 2>&1)
+assert_eq "$OTHER_REPO" "$(readlink "$TEST_HOME/.claude/skills/show-me")" \
+    "Test 6: link to the other repo left alone"
+echo "$SKIP_RUN" | grep -q "Skipped (local skip list): show-me" || {
+    echo -e "${RED}FAIL: Test 6: skip not reported when the other repo owns the name${NC}"; exit 1; }
+echo -e "${GREEN}PASS: Skip reported when another repo owns the name${NC}"
+
+rm "$TEST_HOME/.claude/skills/show-me" "$SKIP_FILE"
+"$SETUP_SCRIPT" > /dev/null
+if [ ! -L "$TEST_HOME/.claude/skills/show-me" ]; then
+    echo -e "${RED}FAIL: Test 6: removing the name from the skip list didn't restore the link${NC}"
+    exit 1
+fi
+echo -e "${GREEN}PASS: Removing the name from the skip list restores the pack link${NC}"
+echo ""
+
 # Count symlinks
 SYMLINK_COUNT=$(find "$TEST_HOME/.claude/commands" -type l | wc -l)
 echo "Created $SYMLINK_COUNT command symlinks"

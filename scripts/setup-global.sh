@@ -36,6 +36,9 @@ while [[ $# -gt 0 ]]; do
             echo "Options:"
             echo "  --dry-run  Show what would be done without making changes"
             echo "  -h, --help Show this help message"
+            echo ""
+            echo "Skills named in \${XDG_CONFIG_HOME:-~/.config}/agentic-project-init/skip-skills"
+            echo "(one per line) are not installed on this machine. See CLAUDE.md."
             exit 0
             ;;
         *) echo -e "${RED}Unknown option: $1${NC}"; exit 1 ;;
@@ -68,6 +71,50 @@ create_symlink() {
         ln -s "$source" "$target"
         echo -e "${GREEN}  ✓ $name${NC}"
     fi
+}
+
+# Machine-local skip list: skill names this machine installs from somewhere else (usually a
+# copy promoted to rondo-ai-systems). One name per line; blank lines and # comments ignored.
+# It lives outside the repo so each machine keeps its own. Claude side only: the Codex build
+# still ships every pack skill.
+SKIP_SKILLS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/agentic-project-init/skip-skills"
+SKIPPED_SKILLS=()
+if [ -f "$SKIP_SKILLS_FILE" ]; then
+    while IFS= read -r line || [ -n "$line" ]; do
+        line="${line%%#*}"
+        line="$(echo "$line" | xargs)"
+        [ -n "$line" ] && SKIPPED_SKILLS+=("$line")
+    done < "$SKIP_SKILLS_FILE"
+fi
+
+is_skipped_skill() {
+    local name="$1" skipped
+    for skipped in "${SKIPPED_SKILLS[@]}"; do
+        [ "$skipped" = "$name" ] && return 0
+    done
+    return 1
+}
+
+# Don't install a skipped skill. If the pack's own link is already there, remove it so the
+# other copy can take the name. A link or folder that points anywhere else is left alone.
+skip_skill() {
+    local name="$1"
+    local target="$TARGET_DIR/skills/$name"
+
+    if [ -L "$target" ]; then
+        case "$(readlink "$target")" in
+            "$CLAUDE_PACK"/*)
+                if [ "$DRY_RUN" = true ]; then
+                    echo -e "${YELLOW}[DRY RUN] Would remove pack link (local skip list): $name${NC}"
+                else
+                    rm "$target"
+                    echo -e "${YELLOW}  ⊘ Removed pack link (local skip list): $name${NC}"
+                fi
+                return
+                ;;
+        esac
+    fi
+    echo -e "${BLUE}  ⊘ Skipped (local skip list): $name${NC}"
 }
 
 # Create directory structure
@@ -156,6 +203,10 @@ if [ -d "$CLAUDE_PACK/skills" ]; then
     for file in "$CLAUDE_PACK"/skills/*; do
         [ -f "$file" ] || [ -d "$file" ] || continue
         filename=$(basename "$file")
+        if is_skipped_skill "$filename"; then
+            skip_skill "$filename"
+            continue
+        fi
         create_symlink "$file" "$TARGET_DIR/skills/$filename" "$filename"
     done
 fi
